@@ -7,6 +7,7 @@ rem ---------- 参数处理 ----------
 rem publish.bat             双击运行，交互式输入提交信息
 rem publish.bat "信息"       命令行直接带提交信息，不再询问
 rem publish.bat --dry "信息" 预演模式：只 add，不 commit / push
+rem 说明：状态列表按 GBK 显示，文件名中的 emoji 会显示为 ?
 set DRY=0
 if /i "%~1"=="--dry" set DRY=1
 if /i "%~1"=="--dry" shift
@@ -24,10 +25,13 @@ echo   博客一键发布（push 后由 Actions 自动部署）
 echo ============================================
 echo.
 echo [当前更改]
-git status -s
+git -c core.quotepath=false status -s > "%TEMP%\blog-status.tmp"
+powershell -NoProfile -Command "[Console]::OutputEncoding=[System.Text.Encoding]::GetEncoding(936); Get-Content -Encoding UTF8 '%TEMP%\blog-status.tmp'"
+del "%TEMP%\blog-status.tmp" >nul 2>&1
 echo.
 
 rem ---------- 提交信息 ----------
+echo [提示] 提交信息里不要含英文双引号，否则脚本会报错。
 set MSG=%~1
 if "%MSG%"=="" (
     set /p MSG=请输入提交信息（直接回车自动生成）: 
